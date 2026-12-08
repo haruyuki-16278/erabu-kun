@@ -42,7 +42,7 @@ struct ErabukunApp: App {
             }
             
             Button("Settings...") {
-                openSettings()
+                appDelegate.openSettings()
             }
             Divider()
             Button("Quit") {
@@ -52,19 +52,43 @@ struct ErabukunApp: App {
             Image(nsImage: menuBarIcon)
         }
     }
-    
-    private func openSettings() {
+
+}
+
+@MainActor
+class AppDelegate: NSObject, NSApplicationDelegate {
+
+    private let urlHandler = URLHandler()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // NSAppleEventManagerにURL処理のイベントを登録
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(handleGetURLEvent(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+
+        switch StartupWindowPolicy.window(
+            hasSeenOnboarding: UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
+        ) {
+        case .onboarding:
+            openOnboarding()
+        case .settings:
+            openSettings()
+        }
+    }
+
+    func openSettings() {
         NSApp.activate(ignoringOtherApps: true)
-        
+
         let localizedTitle = NSLocalizedString("Erabu-kun Settings", comment: "")
-        
-        // 既存のウィンドウがあれば最前面に出す
+
         if let existing = NSApp.windows.first(where: { $0.title == localizedTitle }) {
             existing.makeKeyAndOrderFront(nil)
             return
         }
-        
-        // なければ新しく作成する
+
         let hostingController = NSHostingController(rootView: SettingsView())
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 500, height: 350),
@@ -79,28 +103,7 @@ struct ErabukunApp: App {
         window.isReleasedWhenClosed = false
         window.makeKeyAndOrderFront(nil)
     }
-}
 
-@MainActor
-class AppDelegate: NSObject, NSApplicationDelegate {
-    
-    private let urlHandler = URLHandler()
-    
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        // NSAppleEventManagerにURL処理のイベントを登録
-        NSAppleEventManager.shared().setEventHandler(
-            self,
-            andSelector: #selector(handleGetURLEvent(_:withReplyEvent:)),
-            forEventClass: AEEventClass(kInternetEventClass),
-            andEventID: AEEventID(kAEGetURL)
-        )
-        
-        // 初回起動時のオンボーディング
-        if !UserDefaults.standard.bool(forKey: "hasSeenOnboarding") {
-            openOnboarding()
-        }
-    }
-    
     private func openOnboarding() {
         NSApp.activate(ignoringOtherApps: true)
         
