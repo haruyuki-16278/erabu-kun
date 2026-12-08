@@ -99,6 +99,22 @@ private func expectOpenInvocation(_ task: Process, _ expected: [String]) throws 
     }
 }
 
+private func testStartupWindowPolicy() throws {
+    for reason in [StartupWindowPolicy.LaunchReason.explicit, .url, .login] {
+        guard StartupWindowPolicy.window(hasSeenOnboarding: false, reason: reason) == .onboarding else {
+            throw TestFailure(message: "first launch should show onboarding for \(reason)")
+        }
+    }
+    guard StartupWindowPolicy.window(hasSeenOnboarding: true, reason: .explicit) == .settings else {
+        throw TestFailure(message: "explicit launch should show settings")
+    }
+    for reason in [StartupWindowPolicy.LaunchReason.url, .login] {
+        guard StartupWindowPolicy.window(hasSeenOnboarding: true, reason: reason) == nil else {
+            throw TestFailure(message: "automatic launch should not show settings for \(reason)")
+        }
+    }
+}
+
 // AC-1 (and AC-6): Safari does not support profile arguments. Outside the
 // sandbox, the URL is passed as an open document: `-a <app> <url>`, with no
 // `-n` (so a running Safari is reused) and no `--args`. The complex URL must
@@ -243,6 +259,7 @@ func testSafariNilAppPathFallsBackWithoutNewInstance() throws {
 enum BrowserLauncherTestRunner {
     static func main() {
         let tests: [(name: String, body: () throws -> Void)] = [
+            ("startup window selection preserves onboarding and opens settings afterward", testStartupWindowPolicy),
             ("AC-1/AC-6 Safari non-sandboxed passes URL as open document", testSafariNonSandboxedPassesURLAsDocument),
             ("AC-2 Chrome non-sandboxed keeps profile args before URL", testChromeNonSandboxedKeepsProfileArgumentsBeforeURL),
             ("AC-3 sandboxed omits profile args (supported and unsupported)", testSandboxedOmitsProfileArgumentsForSupportedAndUnsupportedBrowsers),
