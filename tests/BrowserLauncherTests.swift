@@ -100,11 +100,18 @@ private func expectOpenInvocation(_ task: Process, _ expected: [String]) throws 
 }
 
 private func testStartupWindowPolicy() throws {
-    guard StartupWindowPolicy.window(hasSeenOnboarding: false) == .onboarding else {
-        throw TestFailure(message: "first launch should show onboarding")
+    for reason in [StartupWindowPolicy.LaunchReason.explicit, .url, .login] {
+        guard StartupWindowPolicy.window(hasSeenOnboarding: false, reason: reason) == .onboarding else {
+            throw TestFailure(message: "first launch should show onboarding for \(reason)")
+        }
     }
-    guard StartupWindowPolicy.window(hasSeenOnboarding: true) == .settings else {
-        throw TestFailure(message: "subsequent launches should show settings")
+    guard StartupWindowPolicy.window(hasSeenOnboarding: true, reason: .explicit) == .settings else {
+        throw TestFailure(message: "explicit launch should show settings")
+    }
+    for reason in [StartupWindowPolicy.LaunchReason.url, .login] {
+        guard StartupWindowPolicy.window(hasSeenOnboarding: true, reason: reason) == nil else {
+            throw TestFailure(message: "automatic launch should not show settings for \(reason)")
+        }
     }
 }
 

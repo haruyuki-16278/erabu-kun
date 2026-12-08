@@ -66,8 +66,10 @@ struct ErabukunApp: App {
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let urlHandler = URLHandler()
+    private var receivedURLDuringLaunch = false
+    private var finishedLaunching = false
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    func applicationWillFinishLaunching(_ notification: Notification) {
         // NSAppleEventManagerにURL処理のイベントを登録
         NSAppleEventManager.shared().setEventHandler(
             self,
@@ -75,24 +77,44 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             forEventClass: AEEventClass(kInternetEventClass),
             andEventID: AEEventID(kAEGetURL)
         )
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let reason: StartupWindowPolicy.LaunchReason
+        if receivedURLDuringLaunch || (event?.eventClass == AEEventClass(kInternetEventClass)
+            && event?.eventID == AEEventID(kAEGetURL)) {
+            reason = .url
+        } else if event?.eventClass == AEEventClass(kCoreEventClass)
+            && event?.eventID == AEEventID(kAEOpenApplication)
+            && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+                == FourCharCode(keyAELaunchedAsLogInItem) {
+            reason = .login
+        } else {
+            reason = .explicit
+        }
+        finishedLaunching = true
         UpdateStatus.shared.check()
 
-        openStartupWindow()
+        openStartupWindow(reason: reason)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        openStartupWindow()
+        openStartupWindow(reason: .explicit)
         return false
     }
 
-    private func openStartupWindow() {
+    private func openStartupWindow(reason: StartupWindowPolicy.LaunchReason) {
         switch StartupWindowPolicy.window(
-            hasSeenOnboarding: UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
+            hasSeenOnboarding: UserDefaults.standard.bool(forKey: "hasSeenOnboarding"),
+            reason: reason
         ) {
-        case .onboarding:
+        case .some(.onboarding):
             openOnboarding()
-        case .settings:
+        case .some(.settings):
             openSettings()
+        case .none:
+            break
         }
     }
 
@@ -145,6 +167,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc func handleGetURLEvent(_ event: NSAppleEventDescriptor, withReplyEvent replyEvent: NSAppleEventDescriptor) {
+        if !finishedLaunching {
+            receivedURLDuringLaunch = true
+        }
         if let urlString = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
            let url = URL(string: urlString) {
             // URLHandlerで処理を委譲
