@@ -32,6 +32,28 @@ RUN_NUMBER = 42
 
 CTA_LABEL = "ダウンロード（最新版 .dmg）"
 PLATFORM_TEXT = "macOS 13 以降対応・Apple公証(Notarized)済み・無料"
+SCREENSHOT1_OLD = '<img src="assets/screenshot1.png" alt="Erabu-kun のブラウザ選択ポップアップ">'
+SCREENSHOT2_OLD = '<img src="assets/screenshot2.png" alt="Erabu-kun の設定画面">'
+SCREENSHOT1_NEW = (
+    '<img src="https://github.com/user-attachments/assets/b57c14eb-ad04-4da7-9b39-6100bf9380bc" '
+    'alt="メニューバーに表示された Erabu-kun">'
+)
+SCREENSHOT2_NEW = (
+    '<img src="https://github.com/user-attachments/assets/d0ac6774-7709-4d78-b06a-a22d4cfaf894" '
+    'alt="ブラウザ選択ポップアップ">'
+)
+INSTALL_SECTION_MARKER = '  <section>\n    <h2>インストール方法</h2>'
+DATA_ACCESS_SECTION = """  <section>
+    <h2>プロファイルを使うためのデータアクセス設定</h2>
+    <p class="note">Chrome、Edge、Brave、Vivaldi などのプロファイル一覧やアイコンを表示するには、ブラウザごとに一度だけデータフォルダへのアクセス許可が必要です。許可するまでは、アプリはブラウザのデータにアクセスしません。</p>
+    <ol>
+      <li>メニューバーの Erabu-kun アイコンをクリックし、「Settings...」を開いて「Data Access」タブを選びます。</li>
+      <li>使いたいブラウザの「アクセスを許可...」をクリックし、表示されたフォルダ選択画面で対象フォルダを確認して「許可」を押します。</li>
+      <li>許可するとプロファイル一覧とアイコンが表示されます。同じフォルダ内に後から追加したプロファイルも自動で読み込まれます。</li>
+    </ol>
+  </section>
+
+"""
 CTA_OLD = (
     '<a class="btn" href="https://github.com/haruyuki-16278/erabu-kun/releases/latest" '
     'target="_blank" rel="noopener">' + CTA_LABEL + "</a>"
@@ -53,6 +75,17 @@ ORIGINAL_INDEX = "\n".join(
         "    <h1>えらぶくん</h1>",
         "    " + CTA_OLD,
         "    " + PLATFORM_OLD,
+        "  <section>",
+        "    <h2>スクリーンショット</h2>",
+        "    <div class=\"screenshots\">",
+        "      " + SCREENSHOT1_OLD,
+        "      " + SCREENSHOT2_OLD,
+        "    </div>",
+        "  </section>",
+        "",
+        INSTALL_SECTION_MARKER,
+        "    <ol><li>Install the app</li></ol>",
+        "  </section>",
         '    <p>インストール方法は<a href="https://github.com/haruyuki-16278/erabu-kun/releases/latest" '
         'target="_blank" rel="noopener">こちら</a>を確認してください。</p>',
         '    <p><a href="privacy.html">プライバシーポリシー</a></p>',
@@ -71,7 +104,13 @@ def expected_index(tag, repo=REPOSITORY, base=ORIGINAL_INDEX):
     url = "https://github.com/{}/releases/download/{}/Erabu-kun.dmg".format(repo, tag)
     cta_new = '<a class="btn" href="{}" target="_blank" rel="noopener">{}</a>'.format(url, CTA_LABEL)
     platform_new = '<div class="version"><span id="release-tag">{}</span> · {}</div>'.format(tag, PLATFORM_TEXT)
-    return base.replace(CTA_OLD, cta_new).replace(PLATFORM_OLD, platform_new)
+    return (
+        base.replace(CTA_OLD, cta_new)
+        .replace(PLATFORM_OLD, platform_new)
+        .replace(SCREENSHOT1_OLD, SCREENSHOT1_NEW)
+        .replace(SCREENSHOT2_OLD, SCREENSHOT2_NEW)
+        .replace(INSTALL_SECTION_MARKER, DATA_ACCESS_SECTION + INSTALL_SECTION_MARKER)
+    )
 
 
 class Outline(HTMLParser):
@@ -179,9 +218,12 @@ class UpdateReleasePageCliTests(unittest.TestCase):
         self.assertEqual(self._run().returncode, 0)
         after = outline(self._index())
 
-        self.assertEqual(Counter(t for t, _ in before.tags if t != "span"),
-                         Counter(t for t, _ in after.tags if t != "span"),
-                         "only the span for the release tag may be added")
+        added_tags = Counter(t for t, _ in after.tags) - Counter(t for t, _ in before.tags)
+        self.assertEqual(
+            added_tags,
+            Counter({"span": 1, "section": 1, "h2": 1, "p": 1, "ol": 1, "li": 3}),
+            "only the release tag and data access instructions may add markup",
+        )
         self.assertEqual(
             Counter(t for t, _ in after.tags if t in INTERACTIVE_TAGS),
             Counter(t for t, _ in before.tags if t in INTERACTIVE_TAGS),
@@ -279,6 +321,9 @@ class UpdateReleasePageCliTests(unittest.TestCase):
             ("duplicate CTA", ORIGINAL_INDEX.replace(CTA_OLD, CTA_OLD + "\n" + CTA_OLD)),
             ("missing version", ORIGINAL_INDEX.replace(PLATFORM_OLD, "")),
             ("duplicate version", ORIGINAL_INDEX.replace(PLATFORM_OLD, PLATFORM_OLD + "\n" + PLATFORM_OLD)),
+            ("missing first screenshot", ORIGINAL_INDEX.replace(SCREENSHOT1_OLD, "")),
+            ("duplicate second screenshot", ORIGINAL_INDEX.replace(SCREENSHOT2_OLD, SCREENSHOT2_OLD * 2)),
+            ("missing installation section", ORIGINAL_INDEX.replace(INSTALL_SECTION_MARKER, "")),
         ]
         for label, index in cases:
             with self.subTest(label):

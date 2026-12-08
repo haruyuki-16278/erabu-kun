@@ -52,6 +52,17 @@ module PagesReleaseContract
         <h1>えらぶくん</h1>
         <a class="btn" href="https://github.com/haruyuki-16278/erabu-kun/releases/latest" target="_blank" rel="noopener">ダウンロード（最新版 .dmg）</a>
         <div class="version">macOS 13 以降対応・Apple公証(Notarized)済み・無料</div>
+      <section>
+        <h2>スクリーンショット</h2>
+        <div class="screenshots">
+          <img src="assets/screenshot1.png" alt="Erabu-kun のブラウザ選択ポップアップ">
+          <img src="assets/screenshot2.png" alt="Erabu-kun の設定画面">
+        </div>
+      </section>
+      <section>
+        <h2>インストール方法</h2>
+        <ol><li>Install the app</li></ol>
+      </section>
         <p>インストール方法は<a href="https://github.com/haruyuki-16278/erabu-kun/releases/latest" target="_blank" rel="noopener">こちら</a>を確認してください。</p>
         <p><a href="privacy.html">プライバシーポリシー</a></p>
       </main>
@@ -318,6 +329,11 @@ module PagesReleaseContract
     def test_updated_run_commits_pushes_then_patches_latest_then_requests_build
       _out, err, status = run_publish
       assert status.success?, "flagged release must publish with exit 0; stderr: #{err}"
+      index = File.read(File.join(@site, "index.html"))
+      assert_includes index, "https://github.com/user-attachments/assets/b57c14eb-ad04-4da7-9b39-6100bf9380bc"
+      assert_includes index, "https://github.com/user-attachments/assets/d0ac6774-7709-4d78-b06a-a22d4cfaf894"
+      assert_includes index, "プロファイルを使うためのデータアクセス設定"
+      assert_includes index, "「Data Access」タブを選びます。"
 
       add = call_index(/\Agit (?:-c \S+ )*add (?:-- )?index\.html release\.json\z/)
       diff = call_index(/\Agit (?:-c \S+ )*diff --cached --quiet -- index\.html release\.json\z/)
