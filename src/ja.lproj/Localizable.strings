@@ -22,3 +22,6 @@
 "Save" = "保存";
 "Unsaved changes" = "未保存の変更があります";
 "Saved" = "保存済み";
+"Update available: %@" = "新しいバージョンがあります: %@";
+"Open View latest release... in the menu bar to update." = "更新するにはメニューバーの「最新リリースを表示...」を開いてください。";
+"View latest release..." = "最新リリースを表示...";

@@ -3,6 +3,28 @@ import Foundation
 import FoundationNetworking
 #endif
 
+final class MockReleaseProtocol: URLProtocol {
+    static var statusCode = 200
+    static var body = Data()
+    static var fail = false
+    static var requestURL: URL?
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.requestURL = request.url
+        if Self.fail {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+        } else {
+            let response = HTTPURLResponse(url: request.url!, statusCode: Self.statusCode, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Self.body)
+            client?.urlProtocolDidFinishLoading(self)
+        }
+    }
+    override func stopLoading() {}
+}
+
 @main
 enum UpdateCheckerTests {
     static func main() {
@@ -31,6 +53,26 @@ enum UpdateCheckerTests {
         precondition(UpdateChecker.newerVersion(data: valid, response: error, currentVersion: "2026.12.07") == nil)
         precondition(UpdateChecker.newerVersion(data: Data("invalid".utf8), response: ok, currentVersion: "2026.12.07") == nil)
         precondition(UpdateChecker.newerVersion(data: Data(#"{}"#.utf8), response: ok, currentVersion: "2026.12.07") == nil)
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockReleaseProtocol.self]
+        let session = URLSession(configuration: configuration)
+        MockReleaseProtocol.body = valid
+        func checkRequest(expected: String?) {
+            let completed = DispatchSemaphore(value: 0)
+            UpdateChecker.check(currentVersion: "2026.12.07", session: session) { version in
+                precondition(version == expected)
+                completed.signal()
+            }
+            precondition(completed.wait(timeout: .now() + 5) == .success)
+        }
+        checkRequest(expected: "2026.12.08")
+        precondition(MockReleaseProtocol.requestURL == url)
+        MockReleaseProtocol.statusCode = 500
+        checkRequest(expected: nil)
+        MockReleaseProtocol.fail = true
+        checkRequest(expected: nil)
+        session.invalidateAndCancel()
         print("UpdateChecker tests passed")
     }
 }

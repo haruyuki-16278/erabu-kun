@@ -6,6 +6,7 @@ struct PopupView: View {
     let onCancel: () -> Void
     
     @State private var profiles: [BrowserProfile] = []
+    @ObservedObject private var updateStatus = UpdateStatus.shared
     
     var body: some View {
         VStack(spacing: 8) {
@@ -19,6 +20,14 @@ struct PopupView: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .padding(.horizontal)
+
+            if let version = updateStatus.availableVersion {
+                Text(String(format: NSLocalizedString("Update available: %@", comment: ""), version))
+                    .font(.caption)
+                Text("Open View latest release... in the menu bar to update.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
             
             Divider()
                 .padding(.bottom, 8)
