@@ -69,6 +69,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             andEventID: AEEventID(kAEGetURL)
         )
 
+        openStartupWindow()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openStartupWindow()
+        return false
+    }
+
+    private func openStartupWindow() {
         switch StartupWindowPolicy.window(
             hasSeenOnboarding: UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
         ) {
