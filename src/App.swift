@@ -8,6 +8,7 @@ struct ErabukunApp: App {
     
     // メニューバーのメニューに「最近開いたリンク」を表示するため監視する
     @StateObject private var recentLaunches = RecentLaunchStore.shared
+    @StateObject private var updateStatus = UpdateStatus.shared
     
     // メニューバーアイコンを動的に取得・リサイズする
     private var menuBarIcon: NSImage {
@@ -25,6 +26,12 @@ struct ErabukunApp: App {
     var body: some Scene {
         // メニューバーに常駐するアイコンとメニュー
         MenuBarExtra {
+            if updateStatus.availableVersion != nil {
+                Button("View latest release...") {
+                    NSWorkspace.shared.open(UpdateChecker.releasesURL)
+                }
+                Divider()
+            }
             if !recentLaunches.entries.isEmpty {
                 Text("Recently Opened")
                 ForEach(recentLaunches.entries) { entry in
@@ -68,6 +75,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             forEventClass: AEEventClass(kInternetEventClass),
             andEventID: AEEventID(kAEGetURL)
         )
+        UpdateStatus.shared.check()
 
         openStartupWindow()
     }

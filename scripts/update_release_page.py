@@ -24,6 +24,25 @@ RELEASE_KEYS = {"tag", "run_number", "commit"}
 CTA_RE = re.compile(r'<a class="btn" href="[^"]*" target="_blank" rel="noopener">([^<]*)</a>')
 VERSION_RE = re.compile(r'<div class="version">((?:<span id="release-tag">[^<]*</span> \u00b7 )?[^<]*)</div>')
 RELEASE_TAG_PREFIX_RE = re.compile(r'\A(?:<span id="release-tag">[^<]*</span> \u00b7 )?')
+SCREENSHOT1_RE = re.compile(
+    r'<img src="(?:assets/screenshot1\.png|https://github\.com/user-attachments/assets/b57c14eb-ad04-4da7-9b39-6100bf9380bc)" alt="[^"]*">'
+)
+SCREENSHOT2_RE = re.compile(
+    r'<img src="(?:assets/screenshot2\.png|https://github\.com/user-attachments/assets/d0ac6774-7709-4d78-b06a-a22d4cfaf894)" alt="[^"]*">'
+)
+INSTALL_SECTION_MARKER = '  <section>\n    <h2>インストール方法</h2>'
+DATA_ACCESS_HEADING = "<h2>プロファイルを使うためのデータアクセス設定</h2>"
+DATA_ACCESS_SECTION = """  <section>
+    {heading}
+    <p class="note">Chrome、Edge、Brave、Vivaldi などのプロファイル一覧やアイコンを表示するには、ブラウザごとに一度だけデータフォルダへのアクセス許可が必要です。許可するまでは、アプリはブラウザのデータにアクセスしません。</p>
+    <ol>
+      <li>メニューバーの Erabu-kun アイコンをクリックし、「Settings...」を開いて「Data Access」タブを選びます。</li>
+      <li>使いたいブラウザの「アクセスを許可...」をクリックし、表示されたフォルダ選択画面で対象フォルダを確認して「許可」を押します。</li>
+      <li>許可するとプロファイル一覧とアイコンが表示されます。同じフォルダ内に後から追加したプロファイルも自動で読み込まれます。</li>
+    </ol>
+  </section>
+
+""".format(heading=DATA_ACCESS_HEADING)
 
 
 def fail(message):
@@ -75,12 +94,30 @@ def render_index(index_text, repository, tag):
         fail("index.html must contain exactly one download CTA with class btn")
     if index_text.count('<div class="version">') != 1 or len(VERSION_RE.findall(index_text)) != 1:
         fail("index.html must contain exactly one div class version")
+    if len(SCREENSHOT1_RE.findall(index_text)) != 1 or len(SCREENSHOT2_RE.findall(index_text)) != 1:
+        fail("index.html must contain exactly one of each LP screenshot")
+    if index_text.count(INSTALL_SECTION_MARKER) != 1:
+        fail("index.html must contain exactly one installation section")
 
     url = "https://github.com/{}/releases/download/{}/Erabu-kun.dmg".format(repository, tag)
     index_text = CTA_RE.sub(
         lambda match: '<a class="btn" href="{}" target="_blank" rel="noopener">{}</a>'.format(url, match.group(1)),
         index_text,
     )
+    index_text = SCREENSHOT1_RE.sub(
+        '<img src="https://github.com/user-attachments/assets/b57c14eb-ad04-4da7-9b39-6100bf9380bc" alt="メニューバーに表示された Erabu-kun">',
+        index_text,
+        count=1,
+    )
+    index_text = SCREENSHOT2_RE.sub(
+        '<img src="https://github.com/user-attachments/assets/d0ac6774-7709-4d78-b06a-a22d4cfaf894" alt="ブラウザ選択ポップアップ">',
+        index_text,
+        count=1,
+    )
+    if index_text.count(DATA_ACCESS_HEADING) > 1:
+        fail("index.html must contain at most one data access section")
+    if DATA_ACCESS_HEADING not in index_text:
+        index_text = index_text.replace(INSTALL_SECTION_MARKER, DATA_ACCESS_SECTION + INSTALL_SECTION_MARKER, 1)
 
     def replace_version(match):
         platform_text = RELEASE_TAG_PREFIX_RE.sub("", match.group(1), count=1)

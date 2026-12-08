@@ -5,6 +5,8 @@
     <!-- Mac App Store 配布のために App Sandbox を有効化 -->
     <key>com.apple.security.app-sandbox</key>
     <true/>
+    <key>com.apple.security.network.client</key>
+    <true/>
 
     <!-- ユーザーが NSOpenPanel で選択したフォルダ・ファイルへの読み取りアクセス。
          ブラウザのプロファイルフォルダへのアクセス許可や、カスタムブラウザ

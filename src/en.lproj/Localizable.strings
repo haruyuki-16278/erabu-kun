@@ -22,3 +22,6 @@
 "Save" = "Save";
 "Unsaved changes" = "Unsaved changes";
 "Saved" = "Saved";
+"Update available: %@" = "Update available: %@";
+"Open View latest release... in the menu bar to update." = "Open View latest release... in the menu bar to update.";
+"View latest release..." = "View latest release...";
