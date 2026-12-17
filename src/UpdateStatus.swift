@@ -6,7 +6,7 @@ final class UpdateStatus: ObservableObject {
     @Published private(set) var availableVersion: String?
 
     func check() {
-        guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else { return }
+        guard let version = AppVersion.current else { return }
         UpdateChecker.check(currentVersion: version) { [weak self] version in
             DispatchQueue.main.async {
                 self?.availableVersion = version

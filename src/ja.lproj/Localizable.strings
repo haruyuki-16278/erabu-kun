@@ -25,3 +25,5 @@
 "Update available: %@" = "新しいバージョンがあります: %@";
 "Open View latest release... in the menu bar to update." = "更新するにはメニューバーの「最新リリースを表示...」を開いてください。";
 "View latest release..." = "最新リリースを表示...";
+"Current version: %@" = "現在のバージョン: %@";
+"Unknown" = "不明";

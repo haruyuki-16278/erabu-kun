@@ -46,6 +46,7 @@ echo "Compiling UpdateCheckerTests..."
 swiftc -parse-as-library \
     "$repo_root/tests/UpdateCheckerTests.swift" \
     "$repo_root/src/UpdateChecker.swift" \
+    "$repo_root/src/AppVersion.swift" \
     -target "${host_arch}-apple-macosx13.0" \
     -framework Foundation \
     -o "$work_dir/UpdateCheckerTests"
