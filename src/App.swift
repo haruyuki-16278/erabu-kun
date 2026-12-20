@@ -51,6 +51,7 @@ struct ErabukunApp: App {
             Button("Settings...") {
                 appDelegate.openSettings()
             }
+            Text(AppVersion.description)
             Divider()
             Button("Quit") {
                 NSApplication.shared.terminate(nil)

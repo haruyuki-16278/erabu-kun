@@ -28,6 +28,11 @@ final class MockReleaseProtocol: URLProtocol {
 @main
 enum UpdateCheckerTests {
     static func main() {
+        precondition(AppVersion.current(infoDictionary: ["CFBundleShortVersionString": "2026.12.08"]) == "2026.12.08")
+        precondition(AppVersion.current(infoDictionary: [:]) == nil)
+        precondition(AppVersion.current(infoDictionary: ["CFBundleShortVersionString": ""]) == nil)
+        precondition(AppVersion.current(infoDictionary: ["CFBundleShortVersionString": 42]) == nil)
+
         let url = URL(string: "https://api.github.com/repos/haruyuki-16278/erabu-kun/releases/latest")!
         let ok = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
         let error = HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil)!

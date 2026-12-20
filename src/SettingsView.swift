@@ -238,6 +238,8 @@ struct SettingsView: View {
                             toggleLaunchAtLogin(enabled: newValue)
                         }
                 }
+                Text(AppVersion.description)
+                    .foregroundColor(.secondary)
             }
             .padding()
             

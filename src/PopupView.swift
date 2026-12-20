@@ -24,6 +24,9 @@ struct PopupView: View {
             if let version = updateStatus.availableVersion {
                 Text(String(format: NSLocalizedString("Update available: %@", comment: ""), version))
                     .font(.caption)
+                Text(AppVersion.description)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
                 Text("Open View latest release... in the menu bar to update.")
                     .font(.caption)
                     .foregroundColor(.secondary)
