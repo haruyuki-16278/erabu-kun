@@ -1,9 +1,9 @@
 #!/bin/bash
 # Decides whether this run publishes a GitHub Release, and which CalVer tag it uses.
 #
-# Publishing happens only for a manual workflow_dispatch on refs/heads/main with
-# the release input set to true. Every other run (pushes to main or v* tags,
-# manual runs without the flag) writes publish=false and makes no API or tag calls.
+# Publishing happens for pushes to main and manual workflow_dispatch runs on
+# main with the release input set to true. Other runs write publish=false and
+# make no API or tag calls.
 #
 # Writes publish, tag and version to $GITHUB_OUTPUT only after every check passed.
 set -euo pipefail
@@ -33,6 +33,8 @@ if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
         false | "") ;;
         *) fail "release 入力は true または false である必要があります（現在: '${INPUT_RELEASE}'）。" ;;
     esac
+elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
+    publish_requested=true
 fi
 
 if [ "$publish_requested" != "true" ]; then

@@ -84,9 +84,10 @@ Xcode上でのデバッグ実行や将来的な再提出の検討も可能です
 `main` ブランチへの push、タグの push、または手動実行（`workflow_dispatch`）で、
 `.github/workflows/build-and-release.yml` が macOS ランナー上でビルド・署名・
 公証・DMG化までを自動実行し、成果物として `Erabu-kun.dmg` をアーティファクトに
-アップロードします。**main へのマージ・push だけではリリースを公開しません。**
+アップロードします。**main へのマージ・push では自動的にリリースも公開します。**
+ドキュメントのみの変更を含む、すべての main への push が対象です。
 
-公開するときは GitHub の **Actions → Build, Sign, and Package DMG → Run workflow** で、
+手動で公開するときは GitHub の **Actions → Build, Sign, and Package DMG → Run workflow** で、
 ブランチに `main` を選び、**release** にチェックを入れて実行してください。
 既定値はオフで、チェックを入れない実行はビルドとアーティファクトの保存だけを行います。
 誤公開を防ぐため、`main` 以外を指定して `release` をオンにした実行はエラーになります。
