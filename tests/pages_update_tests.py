@@ -213,6 +213,23 @@ class UpdateReleasePageCliTests(unittest.TestCase):
         for name in ("privacy.html", "CNAME", "assets/dummy.bin"):
             self.assertEqual(after[name], before[name], name + " must be unchanged")
 
+    def test_preserves_analytics_when_updating_release(self):
+        analytics_head = "<script>window.dataLayer = window.dataLayer || [];</script>\n"
+        analytics_body = (
+            "<script>document.querySelector('.cta .btn').addEventListener('click', function () {"
+            "window.dataLayer.push({event: 'download_click', "
+            "release_tag: document.getElementById('release-tag').textContent, link_url: this.href});"
+            "});</script>\n"
+        )
+        index = ORIGINAL_INDEX.replace("</head>", analytics_head + "</head>").replace(
+            "</body>", analytics_body + "</body>"
+        )
+        (self.site / "index.html").write_text(index, encoding="utf-8")
+
+        result = self._run()
+        self.assertEqual(result.returncode, 0, "stderr: " + result.stderr)
+        self.assertEqual(self._index(), expected_index(TAG, base=index))
+
     def test_preserves_accessibility_structure_and_labels(self):
         before = outline(ORIGINAL_INDEX)
         self.assertEqual(self._run().returncode, 0)
