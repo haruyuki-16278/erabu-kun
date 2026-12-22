@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M4N4XQ5M');</script>
+<!-- End Google Tag Manager -->
 <meta charset="UTF-8">
 <title>Erabu-kun プライバシーポリシー</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,19 +27,23 @@
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M4N4XQ5M"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <h1>Erabu-kun プライバシーポリシー</h1>
-<p>最終更新日: 2026年9月18日</p>
+<p>最終更新日: 2026年12月22日</p>
 
 <p>
 Erabu-kun（以下「本アプリ」）は、macOS向けのメニューバー常駐型ブラウザ振り分けアプリです。
-本ポリシーは、本アプリがどのような情報を扱うかを説明するものです。
+本ポリシーは、本アプリおよび紹介ページがどのような情報を扱うかを説明するものです。
 </p>
 
 <h2>1. 収集する情報</h2>
 <p>
-本アプリは、ユーザーの個人情報や利用状況を外部サーバーへ送信・収集することは一切ありません。
-インターネット通信機能自体を持たず（App Sandboxのネットワーク権限を有効にしていません）、
-すべての処理はお使いのMac内で完結します。
+本アプリは、起動時に更新の有無を確認するため、GitHub APIに最新リリース情報をリクエストします。
+この通信に伴い、IPアドレスなどの通信情報がGitHubに送信されます。
+本アプリはブラウザのプロファイル情報や設定内容をこのリクエストに含めません。
 </p>
 
 <h2>2. ローカルデータへのアクセスについて</h2>
@@ -42,9 +53,8 @@ Erabu-kun（以下「本アプリ」）は、macOS向けのメニューバー常
 （プロファイル名やアイコン画像など）をローカルで読み取ることがあります。
 </p>
 <p>
-このアクセスは、macOSのApp Sandbox機能に基づき、ユーザーがアプリ内の
-「Data Access」設定画面で明示的にフォルダへのアクセスを許可した場合にのみ行われます。
-許可なくブラウザのデータフォルダへアクセスすることはありません。
+App Sandbox環境では、ユーザーがアプリ内の「Data Access」設定画面で
+明示的にフォルダへのアクセスを許可した場合に行われます。
 読み取った情報が外部へ送信されることもありません。
 </p>
 
@@ -56,11 +66,25 @@ Erabu-kun（以下「本アプリ」）は、macOS向けのメニューバー常
 
 <h2>4. 第三者への提供</h2>
 <p>
-本アプリは広告SDKや解析ツール等の第三者ライブラリを組み込んでおらず、
-いかなる情報も第三者へ提供・共有しません。
+本アプリは広告SDKやアクセス解析ツールを組み込んでいません。
+更新確認時の通信にはGitHubのサービスを利用します。
 </p>
 
-<h2>5. お問い合わせ</h2>
+<h2>5. 紹介ページのアクセス解析</h2>
+<p>
+紹介ページでは、利用状況の把握と改善のため、Google Tag Managerを通じて
+Google Analyticsを利用します。ページの閲覧、流入元、ダウンロードリンクのクリックなどの
+情報が、Cookie等を用いてGoogleに送信・収集される場合があります。
+ダウンロードリンクのクリック時には、リンク先URLとリリースバージョンも計測します。
+</p>
+<p>
+Googleによる情報の取り扱いについては、
+<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleのパートナーサイトやアプリを使用する際のGoogleによるデータ使用</a>をご確認ください。
+Google Analyticsによる計測は、
+<a href="https://tools.google.com/dlpage/gaoptout?hl=ja">Google アナリティクス オプトアウト アドオン</a>を利用して無効にできます。
+</p>
+
+<h2>6. お問い合わせ</h2>
 <p>
 本ポリシーに関するご質問は、以下のGitHubリポジトリのIssueよりお問い合わせください。<br>
 <a href="https://github.com/haruyuki-16278/erabu-kun/issues">
@@ -68,7 +92,7 @@ https://github.com/haruyuki-16278/erabu-kun/issues
 </a>
 </p>
 
-<h2>6. ポリシーの変更</h2>
+<h2>7. ポリシーの変更</h2>
 <p>
 本ポリシーの内容は、法令の変更やアプリの機能追加に伴い、予告なく変更される場合があります。
 変更後の内容は本ページに掲載した時点で効力を持つものとします。
