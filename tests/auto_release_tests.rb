@@ -8,9 +8,8 @@
 #   fake `git` and `gh` first on PATH. No network, no real GitHub calls, no
 #   signing, no tokens.
 #
-# Contract: only a manual workflow_dispatch with release=true on refs/heads/main
-# publishes. Pushes to main and v* tags never publish; manual runs without the
-# flag only build the artifact.
+# Contract: pushes to main and manual workflow_dispatch runs with release=true
+# on main publish. Tag pushes and manual runs without the flag only build.
 #
 # Run: ruby tests/auto_release_tests.rb
 # Focused: ruby tests/auto_release_tests.rb -n test_manual_release_flag_gates_publication
@@ -79,7 +78,7 @@ Result = Struct.new(:status, :stdout, :stderr, :outputs, :git_log, :gh_log)
 
 module ReleaseFixture
   def load_workflow
-    workflow = YAML.safe_load(File.read(WORKFLOW_PATH), [], [], false)
+    workflow = YAML.safe_load(File.read(WORKFLOW_PATH))
     # YAML 1.1 parses the bare `on:` key as boolean true.
     workflow["on"] = workflow.delete(true) if workflow.key?(true) && !workflow.key?("on")
     workflow
@@ -172,6 +171,13 @@ end
 class WorkflowReleaseContractTest < Minitest::Test
   include ReleaseFixture
 
+  def test_main_push_triggers_workflow
+    push = load_workflow.dig("on", "push")
+    assert_includes push["branches"], "main"
+    refute push.key?("paths")
+    refute push.key?("paths-ignore")
+  end
+
   def test_manual_release_flag_gates_publication
     workflow = load_workflow
     dispatch = workflow["on"].is_a?(Hash) ? workflow["on"]["workflow_dispatch"] : nil
@@ -237,20 +243,22 @@ class PrepareReleaseContractTest < Minitest::Test
     @tmpdirs.each { |dir| FileUtils.rm_rf(dir) }
   end
 
-  # Pushes to main (including a develop->main merge) never publish, even if a
-  # release value is present; they do not look up the run or any tag.
-  def test_main_push_never_publishes_or_looks_up_tags
+  # Pushes to main (including a develop->main merge) publish automatically.
+  def test_main_push_publishes_tag_and_metadata
     result = run_prepare(event: "push", ref: "refs/heads/main", release: "")
     assert_success(result, "main push")
-    refute_equal "true", result.outputs["publish"], "main push must not publish"
-    assert_no_tag(result, "main push")
-    assert_no_external_lookups(result, "main push")
+    assert_equal(
+      { "publish" => "true", "tag" => "v2026.11.19-42", "version" => "2026.11.19" },
+      result.outputs.slice("publish", "tag", "version")
+    )
+    assert_includes result.gh_log, "api #{RUN_API_PATH} --jq .created_at"
+    assert_includes result.git_log, "show-ref --verify --quiet refs/tags/v2026.11.19-42"
   end
 
-  def test_main_push_ignores_release_value
-    result = run_prepare(event: "push", ref: "refs/heads/main", release: "true")
-    refute_equal "true", result.outputs["publish"], "main push must not publish even with release=true"
-    assert_no_external_lookups(result, "main push with release=true")
+  def test_main_push_fails_when_run_lookup_fails
+    result = run_prepare(event: "push", ref: "refs/heads/main", release: "", gh_fail: true)
+    assert_failure_without_publish(result, "main push run lookup failure")
+    assert_no_tag(result, "main push run lookup failure")
   end
 
   # Tag pushes never publish; tag format validation lives in the shared helper and build tests.
